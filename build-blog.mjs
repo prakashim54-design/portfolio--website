@@ -70,13 +70,11 @@ function card(post, i) {
     : '';
   return `<article class="project reveal blog-card" data-type="blog" style="--r:${tilt}deg">
   <span class="pin" data-pin="blog-${i + 1}" aria-hidden="true"></span>
-  <a class="poster photo-poster" href="${url}" aria-label="${title}">
+  <a class="poster photo-poster" href="${url}" tabindex="-1" aria-hidden="true">
     <div class="media-back">${image}</div>
-    <span class="project-label">Blog${post.date ? ` / ${escapeHtml(post.date.slice(0, 4))}` : ''}</span>
   </a>
   <div class="project-info">
-    <div><h3>${title}</h3>${post.summary ? `<p>${escapeHtml(post.summary)}</p>` : ''}</div>
-    <a class="text-button" href="${url}" aria-label="Read: ${title}">Read</a>
+    <h3><a href="${url}">${title}</a></h3>
   </div>
 </article>`;
 }
