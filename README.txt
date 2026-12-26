@@ -54,6 +54,17 @@ Work filters
   A button with no cards shows "Coming soon."
 
 
+Blog
+----
+  Write posts at https://app.pagescms.org (sign in with GitHub), open the
+  portfolio--website repository, then Blog. Saving a post updates the site.
+    .pages.yml ........... the form shown in Pages CMS
+    content/posts/ ....... the saved posts
+    assets/blog/ ......... photos used in posts
+    build-blog.mjs ....... makes the post pages and cards (Vercel runs it)
+  To see posts on your computer, run:  node build-blog.mjs
+
+
 Website sections (in index.html, in order)
 ------------------------------------------
   1. Case board      — name, photo, red strings, clues (top of page)
@@ -67,8 +78,8 @@ Website sections (in index.html, in order)
 Hosting
 -------
 Upload everything in this folder (index.html, css/, js/, assets/) to any
-static host (Netlify, GitHub Pages, Vercel, cPanel…). No build step, no
-database. Keep the folders together exactly as they are.
+static host (Netlify, GitHub Pages, Vercel, cPanel…). The blog needs
+"node build-blog.mjs" to run first (Vercel does it). No database. Keep the folders together exactly as they are.
 Easiest: drag this folder onto app.netlify.com/drop.
 
 After hosting, change og:image in index.html to the full address,
@@ -80,5 +91,5 @@ Notes
 * Fonts load from Google Fonts, so an internet connection is needed for
   the hand-written / typewriter fonts. Without it, normal fonts are used.
 * YouTube videos also need internet.
-* When you change css/style.css or js/script.js, increase the "?v=26"
-  number in index.html (e.g. ?v=27) so browsers load the new version.
+* When you change css/style.css or js/script.js, increase the "?v=27"
+  number in index.html (e.g. ?v=28) so browsers load the new version.

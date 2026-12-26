@@ -191,6 +191,16 @@ document.querySelectorAll('[data-goto]').forEach((clue) => {
 });
 
 
+// Links from a blog post back to the blog list: index.html#blog
+function openBlogFromHash() {
+  if (location.hash !== '#blog') return;
+  applyFilter('blog');
+  document.querySelector('#work').scrollIntoView();
+}
+window.addEventListener('load', openBlogFromHash);
+window.addEventListener('hashchange', openBlogFromHash);
+
+
 /* ---------- 6. Video popup ---------- */
 const dialog = document.querySelector('#project-dialog');
 const media = document.querySelector('#dialog-media');

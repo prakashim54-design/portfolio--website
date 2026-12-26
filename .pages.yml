@@ -1,0 +1,51 @@
+# Settings for Pages CMS (https://app.pagescms.org), where blog posts are written.
+media:
+  input: assets/blog
+  output: /assets/blog
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+  maxsize: 5MB
+
+content:
+  - name: posts
+    label: Blog
+    type: collection
+    path: content/posts
+    format: json
+    # Date and time, so that Nepali titles also get a working web address
+    filename: '{year}-{month}-{day}-{hour}{minute}{second}.json'
+    exclude: [.gitkeep]
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      search: [title, summary]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: image
+        label: Main photo
+        type: image
+        required: true
+      - name: summary
+        label: Short summary (1 or 2 lines, shown on the card)
+        type: text
+      - name: body
+        label: Post
+        type: rich-text
+        required: true
+        options:
+          format: html
+      - name: draft
+        label: Draft (do not show on the website yet)
+        type: boolean
+        default: false
