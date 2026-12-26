@@ -2994,5 +2994,5 @@ html { scroll-padding-top: 92px; }
 .blog-card .project-info h3 { font-size: 1rem; line-height: 1.4; }
 .blog-card .poster { aspect-ratio: 2; } /* wide, so article banners are not cut */
 .post-body p, .post-body li { text-align: justify; }
-.post-note { margin-top: 4px; color: var(--muted); font-family: Mukta,'Nirmala UI',Arial,sans-serif; font-size: .9rem; }
+.post-note { margin-top: 32px; text-align: right; color: var(--muted); font-family: Mukta,'Nirmala UI',Arial,sans-serif; font-size: .9rem; }
 .post-paper header { margin-bottom: 28px; }
