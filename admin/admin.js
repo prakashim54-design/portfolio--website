@@ -1,16 +1,21 @@
-/* Blog admin page. The server side is api/admin.mjs. */
+/* Site admin page: blog posts, projects, and the texts and photos of the home page. The server side is api/admin.mjs. */
 const $ = (selector) => document.querySelector(selector);
 const loginForm = $('#login');
 const loginView = $('#login-view');
 const listView = $('#list');
 const editForm = $('#edit');
+const projectList = $('#projects');
+const projectForm = $('#project');
+const textForm = $('#texts');
 const body = $('#body');
 const cover = $('#cover');
 const message = $('#message');
 
 const MAX_REQUEST = 4_300_000; // Vercel accepts 4.5 MB for one save
 let posts = [];
-let current = null;  // the post being edited
+let site = { text: {}, projects: [] };
+let sections = [];
+let current = null;  // the post or project being edited
 let image = '';      // main photo: a path, or a data: address for a new one
 let changed = false;
 
@@ -22,7 +27,10 @@ function say(text, bad = false) {
 }
 
 function show(view) {
-  for (const v of [loginView, listView, editForm]) v.hidden = v !== view;
+  for (const v of [loginView, listView, editForm, projectList, projectForm, textForm]) v.hidden = v !== view;
+  $('#tabs').hidden = view === loginView;
+  const tab = { list: 'posts', edit: 'posts', projects: 'projects', project: 'projects', texts: 'texts' }[view.id];
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
   $('.top').hidden = view === loginView;
   $('#logout').hidden = view === loginView;
   scrollTo(0, 0);
@@ -53,7 +61,7 @@ async function busy(task) {
   try {
     await task();
   } catch (error) {
-    if (error.status === 401 && !editForm.hidden) {
+    if (error.status === 401 && (changed || !editForm.hidden)) {
       // Keep the text on the screen: logging in from another tab is enough
       say('Your login has ended. Open /admin in a new tab, log in there, then come back and save again.', true);
     } else {
@@ -170,8 +178,11 @@ function drawList() {
 }
 
 async function loadList() {
-  posts = (await api('list')).posts;
+  const data = await api('list');
+  ({ posts, site, sections } = data);
+  projectForm.type.replaceChildren(...Object.entries(data.types).map(([value, name]) => new Option(name, value)));
   drawList();
+  drawProjects();
   show(listView);
 }
 
@@ -221,19 +232,27 @@ loginForm.addEventListener('submit', (event) => {
 $('#logout').addEventListener('click', () => {
   if (changed && !confirm('Leave without saving?')) return;
   changed = false;
-  busy(async () => { await api('logout'); posts = []; drawList(); say(''); show(loginView); });
+  busy(async () => { await api('logout'); posts = []; site = { text: {}, projects: [] }; drawList(); drawProjects(); $('#fields').replaceChildren(); say(''); show(loginView); });
 });
 
 $('#new').addEventListener('click', () => openPost(null));
 
-$('#back').addEventListener('click', () => {
+// Goes to another screen, but asks first when something is not saved
+function leaveTo(open) {
   if (changed && !confirm('Leave without saving?')) return;
   changed = false;
   say('');
-  show(listView);
+  open();
+}
+$('#back').addEventListener('click', () => leaveTo(() => show(listView)));
+$('[data-back]').addEventListener('click', () => leaveTo(() => show(projectList)));
+
+const TABS = { posts: () => show(listView), projects: () => { drawProjects(); show(projectList); }, texts: () => openTexts() };
+document.querySelectorAll('[data-tab]').forEach((button) => {
+  button.addEventListener('click', () => leaveTo(TABS[button.dataset.tab]));
 });
 
-editForm.addEventListener('input', () => { changed = true; });
+for (const form of [editForm, projectForm, textForm]) form.addEventListener('input', () => { changed = true; });
 window.addEventListener('beforeunload', (event) => { if (changed) event.preventDefault(); });
 
 editForm.addEventListener('submit', (event) => {
@@ -340,6 +359,196 @@ body.addEventListener('paste', (event) => {
   changed = true;
 });
 body.addEventListener('drop', (event) => event.preventDefault());
+
+/* ---------- Projects ---------- */
+let order = []; // project ids as shown on the screen
+
+function drawProjects(ids = site.projects.map((p) => p.id)) {
+  order = ids;
+  const saved = site.projects.map((p) => p.id);
+  $('#save-order').hidden = order.join() === saved.join();
+  $('#project-list').replaceChildren(...order.map((id, i) => {
+    const project = site.projects.find((p) => p.id === id);
+    const li = document.createElement('li');
+    li.className = 'movable';
+    const open = document.createElement('button');
+    open.type = 'button';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.onerror = () => img.remove();
+    img.src = project.image || `https://i.ytimg.com/vi/${project.video}/hqdefault.jpg`;
+    const text = document.createElement('span');
+    const info = document.createElement('small');
+    const type = [...projectForm.type.options].find((o) => o.value === project.type)?.text ?? project.type;
+    info.textContent = type + (project.hidden ? ' · Hidden' : '');
+    text.append(project.title, info);
+    open.append(img, text);
+    open.addEventListener('click', () => leaveTo(() => openProject(project)));
+    li.append(open);
+    for (const [step, sign, name] of [[-1, '↑', 'up'], [1, '↓', 'down']]) {
+      const move = document.createElement('button');
+      move.type = 'button';
+      move.className = 'move';
+      move.textContent = sign;
+      move.setAttribute('aria-label', `Move ${project.title} ${name}`);
+      move.disabled = !order[i + step];
+      move.addEventListener('click', () => {
+        const next = [...order];
+        [next[i], next[i + step]] = [next[i + step], next[i]];
+        changed = true;
+        drawProjects(next);
+        const row = $('#project-list').children[i + step];
+        (row.querySelectorAll('.move')[step < 0 ? 0 : 1].disabled ? row.firstChild : row.querySelectorAll('.move')[step < 0 ? 0 : 1]).focus();
+      });
+      li.append(move);
+    }
+    return li;
+  }));
+  if (order.join() === saved.join() && !projectList.hidden) changed = false;
+}
+
+$('#save-order').addEventListener('click', () => {
+  busy(async () => {
+    say('Saving…');
+    await api('orderProjects', { ids: order });
+    site.projects.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    changed = false;
+    say('Order saved. It will be on the site in 1–2 minutes.');
+  }).then(() => drawProjects(order));
+});
+
+// A photo with a "Choose photo" button. value() is a path, or a data: address for a new photo
+function photoField(source, removable) {
+  const box = document.createElement('div');
+  box.className = 'photo';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.onerror = () => { img.hidden = true; };
+  img.onload = () => { img.hidden = false; };
+  const choose = document.createElement('label');
+  choose.className = 'button';
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  choose.append('Choose photo', input);
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'link';
+  remove.textContent = 'Remove';
+  const row = document.createElement('div');
+  row.className = 'row left';
+  row.append(choose, remove);
+  box.append(img, row);
+  let value;
+  const set = (next) => {
+    value = next || '';
+    img.hidden = !value;
+    if (value) img.src = value; else img.removeAttribute('src');
+    remove.hidden = !removable || !value;
+  };
+  set(source);
+  input.addEventListener('change', () => {
+    const [file] = input.files;
+    input.value = '';
+    if (file) busy(async () => { set(await readPhoto(file)); changed = true; say(''); });
+  });
+  remove.addEventListener('click', () => { set(''); changed = true; });
+  return { box, value: () => value };
+}
+
+let projectPhoto;
+function openProject(project) {
+  current = project;
+  projectForm.reset();
+  for (const name of ['title', 'link', 'label', 'subtitle', 'category', 'description']) projectForm.elements[name].value = project?.[name] ?? '';
+  if (project) projectForm.type.value = project.type;
+  projectForm.youtube.value = project?.video
+    ? `https://www.youtube.com/watch?v=${project.video}${project.playlist ? `&list=${project.playlist}` : ''}` : '';
+  projectForm.elements.hide.checked = Boolean(project?.hidden);
+  projectPhoto = photoField(project?.image, true);
+  $('#project-photo').replaceChildren(projectPhoto.box);
+  $('#delete-project').hidden = !project;
+  changed = false;
+  show(projectForm);
+}
+$('#new-project').addEventListener('click', () => leaveTo(() => openProject(null)));
+
+projectForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  busy(async () => {
+    say('Saving…');
+    const value = Object.fromEntries(['title', 'type', 'youtube', 'link', 'label', 'subtitle', 'category', 'description'].map((n) => [n, projectForm.elements[n].value]));
+    const { project } = await api('saveProject', { project: { ...value, id: current?.id, image: projectPhoto.value(), hidden: projectForm.elements.hide.checked } });
+    changed = false;
+    const at = site.projects.findIndex((p) => p.id === project.id);
+    if (at >= 0) site.projects[at] = project; else site.projects.unshift(project);
+    show(projectList);
+    say(project.hidden ? 'Saved. This project is hidden from the site.' : 'Saved. It will be on the site in 1–2 minutes.');
+  }).then(() => { if (!projectList.hidden) drawProjects(); });
+});
+
+$('#delete-project').addEventListener('click', () => {
+  if (!confirm(`Delete “${current.title}” from the site?`)) return;
+  busy(async () => {
+    await api('deleteProject', { id: current.id });
+    changed = false;
+    site.projects = site.projects.filter((p) => p.id !== current.id);
+    show(projectList);
+    say('Deleted. It will leave the site in 1–2 minutes.');
+  }).then(() => { if (!projectList.hidden) drawProjects(); });
+});
+
+/* ---------- Texts and photos ---------- */
+let fields = {}; // key: () => value now
+
+function openTexts() {
+  fields = {};
+  $('#fields').replaceChildren(...sections.map(([title, list], i) => {
+    const group = document.createElement('details');
+    group.className = 'card';
+    group.open = i === 0;
+    const heading = document.createElement('summary');
+    heading.textContent = title;
+    group.append(heading, ...list.map(([key, label, kind]) => {
+      const value = site.text[key] ?? '';
+      const holder = document.createElement(kind === 'photo' ? 'div' : 'label');
+      holder.className = 'field';
+      holder.append(label);
+      if (kind === 'photo') {
+        const photo = photoField(value, false);
+        holder.append(photo.box);
+        fields[key] = photo.value;
+        return holder;
+      }
+      const input = document.createElement(kind === 'film' ? 'select' : kind === 'text' ? 'input' : 'textarea');
+      if (kind === 'film') input.append(...site.projects.filter((p) => p.video && !p.hidden).map((p) => new Option(p.title, p.id)));
+      if (kind === 'area' || kind === 'list') input.rows = Math.min(12, Math.max(2, value.split('\n').length + Math.ceil(value.length / 90)));
+      if (kind !== 'film') input.maxLength = kind === 'text' ? 200 : 5000;
+      input.name = `text-${key}`;
+      input.value = value;
+      holder.append(input);
+      fields[key] = () => input.value;
+      return holder;
+    }));
+    return group;
+  }));
+  changed = false;
+  show(textForm);
+}
+
+textForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  busy(async () => {
+    // Only what was changed is sent
+    const text = {};
+    for (const [key, value] of Object.entries(fields)) if (value() && value() !== site.text[key] || (!value() && site.text[key] && key !== 'film')) text[key] = value();
+    if (!Object.keys(text).length) { changed = false; say('Nothing was changed.'); return; }
+    say('Saving…');
+    Object.assign(site.text, (await api('saveTexts', { text })).text);
+    changed = false;
+    say('Saved. It will be on the site in 1–2 minutes.');
+  });
+});
 
 /* ---------- Start ---------- */
 busy(async () => {

@@ -26,30 +26,29 @@ Open in VS Code
 
 How to change common things
 ---------------------------
-  Text / headings ........ index.html  (search for the text and edit it)
-  About me bio ........... index.html  → section id="about"
-  Trainings .............. index.html  → <ul class="training-list">
-  Software skills ........ index.html  → <div class="sw-grid">
-  Add a photo ............ put the image in assets/, then use
-                           <img src="assets/your-photo.jpg" alt="...">
-  Add a YouTube project .. 1) js/script.js → copy one block inside "projects"
-                              and give it a new key + YouTube video ID
-                           2) index.html → copy one <article class="project">,
-                              set data-project="new-key" and data-type
+  Texts, photos, projects and blog posts:  <site address>/admin
+      Blog ............... write, change and delete posts
+      Projects ........... the cards under Work (YouTube videos, photo stories)
+      Text & photos ...... name, About me, services, skills, training, email...
+  The texts and projects are stored in content/site.json. When the site is
+  built, build-blog.mjs writes them into index.html. So do not change them in
+  index.html (parts with data-edit, data-photo or PROJECTS:START): the next
+  build would undo it. Which fields /admin shows: api/_fields.mjs.
+  To see your changes on your computer first run:  node build-blog.mjs
+  The menu names and the layout are still changed in index.html.
   Colours / fonts ........ css/style.css → the ":root" block at the top
-  Email address .......... index.html (2 places) and js/script.js (EMAIL)
 
 
 Work filters
 ------------
   Top menu: Home, Blog, Work, About me. Click Work to open the categories.
-  Each project card in index.html has a data-type. The menu shows:
-    data-type="podcast"    → Podcasts
-    data-type="video"      → Videography
-    data-type="photo"      → Photography
-    data-type="drone"      → Drone shoot
-    data-type="blog"       → Blog
-    data-type="explainer"  → Explainer video
+  Each project has a type (its category at /admin). The menu shows:
+    type "podcast"    → Podcasts
+    type "video"      → Videography
+    type "photo"      → Photography
+    type "drone"      → Drone shoot
+    type "blog"       → Blog
+    type "explainer"  → Explainer video
   With no button pressed, the page shows the first card of each type.
   A button with no cards shows "Coming soon."
 
@@ -101,5 +100,5 @@ Notes
 * Fonts load from Google Fonts, so an internet connection is needed for
   the hand-written / typewriter fonts. Without it, normal fonts are used.
 * YouTube videos also need internet.
-* When you change css/style.css or js/script.js, increase the "?v=31"
-  number in index.html (e.g. ?v=32) so browsers load the new version.
+* When you change css/style.css or js/script.js, increase the "?v=32"
+  number in index.html (e.g. ?v=33) so browsers load the new version.

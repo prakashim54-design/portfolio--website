@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Prakash BC — visual storyteller, documentary filmmaker and video editor based in Kathmandu, Nepal.">
+<meta name="description" content="Visual storyteller, documentary filmmaker and video editor based in Kathmandu, Nepal.">
 <title>Prakash BC — Stories in Motion</title>
 <meta name="claude:search" content="A personal portfolio website for a documentary filmmaker and video editor, styled as a detective case board with pinned notes, polaroids and red strings. Visitors browse filmed series, documentaries and photo essays, filter the work and open videos. Also a filmmaker portfolio, showreel site or investigation-board themed personal page.">
 <meta name="theme-color" content="#161616">
@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Itim&family=Montserrat:wght@600&family=Oswald:wght@500;700&family=Permanent+Marker&family=Special+Elite&family=Libre+Baskerville:ital,wght@0,700;1,400&display=swap">
-<link rel="stylesheet" href="css/style.css?v=31">
-<script src="js/script.js?v=31" defer></script>
+<link rel="stylesheet" href="css/style.css?v=32">
+<script src="js/script.js?v=32" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#work">Skip to work</a>
@@ -55,41 +55,41 @@
 <svg class="strings" aria-hidden="true"></svg>
 
 <div class="board-title">
- <h1 id="hero-title" class="title-tape">Prakash BC</h1>
- <span class="case-tag">Visual Storyteller | Video Editor<br>| Documentary Filmmaker</span>
+ <h1 id="hero-title" class="title-tape" data-edit="hero_name">Prakash BC</h1>
+ <span class="case-tag" data-edit="hero_tag">Visual Storyteller | Video Editor<br>| Documentary Filmmaker</span>
 </div>
 
 <a class="clue clue-1 torn-white" href="#services">
  <span class="pin" data-pin="1" aria-hidden="true"></span>
  <span class="tape-y" aria-hidden="true"></span>
- <span class="clue-word red-word">Graphics designer</span>
+ <span class="clue-word red-word" data-edit="clue_services">Graphics designer</span>
 </a>
 
 <a class="clue clue-2" href="#work" data-goto="video">
  <span class="pin" data-pin="2" aria-hidden="true"></span>
- <span class="crumple-note"><span class="tape-r" aria-hidden="true"></span><span class="clue-word">videography</span></span>
+ <span class="crumple-note"><span class="tape-r" aria-hidden="true"></span><span class="clue-word" data-edit="clue_video">videography</span></span>
 </a>
 
 <a class="clue clue-3" href="#work" data-goto="photo">
  <span class="pin" data-pin="3" aria-hidden="true"></span>
- <span class="torn-beige"><span class="clue-word">photography</span></span>
+ <span class="torn-beige"><span class="clue-word" data-edit="clue_photo">photography</span></span>
 </a>
 
 <figure class="suspect">
  <span class="pin" data-pin="c" aria-hidden="true"></span>
  <div class="suspect-photo">
-  <img src="assets/portrait-full.jpg" alt="Portrait of Prakash BC">
+  <img src="assets/portrait-full.jpg" data-photo="portrait" alt="Portrait of Prakash BC">
  </div>
 </figure>
 
 <a class="clue clue-4 kraft-strip" href="#work" data-goto="blog">
  <span class="pin" data-pin="4" aria-hidden="true"></span>
- <span class="clue-word">Blog</span>
+ <span class="clue-word" data-edit="clue_blog">Blog</span>
 </a>
 
 <a class="clue clue-5 kraft-torn" href="#about">
  <span class="pin" data-pin="5" aria-hidden="true"></span>
- <span class="clue-word">About<br>me</span>
+ <span class="clue-word" data-edit="clue_about">About<br>me</span>
 </a>
 
 <span class="string-end" data-pin="6" aria-hidden="true"></span>
@@ -100,9 +100,9 @@
 <section class="evidence-film wrap reveal" aria-label="Featured film">
  <div class="hero-film">
   <span class="pin" aria-hidden="true"></span>
-  <button class="hero-media" data-project="insider" aria-label="Watch The Insider">
-   <div class="media-back"><img src="assets/mustang2.jpg" alt="Landscape in Mustang from Prakash BC's Diyopost photo feature" onerror="this.remove()"></div>
-   <div class="frame-top"><span><span class="rec-dot"></span> SELECTED WORK</span><span>NEPAL / DOCUMENTARY</span></div>
+  <button class="hero-media" data-film data-project="insider" aria-label="Watch The Insider">
+   <div class="media-back"><img src="assets/mustang2.jpg" data-photo="film_photo" alt="" onerror="this.remove()"></div>
+   <div class="frame-top"><span><span class="rec-dot"></span> <bdi data-edit="film_left">SELECTED WORK</bdi></span><span><bdi data-edit="film_right">NEPAL / DOCUMENTARY</bdi></span></div>
   </button>
  </div>
 </section>
@@ -112,12 +112,11 @@
 <div class="evidence board">
 <svg class="strings" aria-hidden="true"></svg>
 <div class="project-grid" id="projects">
+<!-- PROJECTS:START (made by build-blog.mjs from content/site.json, do not edit) -->
 <article class="project reveal series-project" data-type="video" style="--r:-1.6deg">
   <span class="pin" data-pin="1" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="insider" aria-label="Watch series: The Insider">
-    <div class="media-back">
-      <img src="assets/3IllCcSMUfc.jpg" alt="The Insider — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/3IllCcSMUfc.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Investigative series</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -128,9 +127,7 @@
 <article class="project reveal series-project" data-type="podcast" style="--r:1.2deg">
   <span class="pin" data-pin="2" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="podcast" aria-label="Watch series: Yesai Bela">
-    <div class="media-back">
-      <img src="assets/GocO8ZLArkw.jpg" alt="Yesai Bela — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/GocO8ZLArkw.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Podcast series</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -141,9 +138,7 @@
 <article class="project reveal series-project" data-type="video" style="--r:-0.8deg">
   <span class="pin" data-pin="3" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="coldtruth" aria-label="Watch series: Cold Truth">
-    <div class="media-back">
-      <img src="assets/r8pPfkSzHuI.jpg" alt="Cold Truth — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/r8pPfkSzHuI.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Investigative series</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -154,9 +149,7 @@
 <article class="project reveal" data-type="video" style="--r:1.8deg">
   <span class="pin" data-pin="4" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="betrawati" aria-label="Watch film: Betrawati in Ruins">
-    <div class="media-back">
-      <img src="assets/CSPFXimuYyE.jpg" alt="Betrawati in Ruins — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/CSPFXimuYyE.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Documentary</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -167,9 +160,7 @@
 <article class="project reveal" data-type="video" style="--r:-1.2deg">
   <span class="pin" data-pin="5" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="karnali" aria-label="Watch film: Karnali’s Unheard Voices">
-    <div class="media-back">
-      <img src="assets/bEimhsEtYo4.jpg" alt="Karnali’s Unheard Voices — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/bEimhsEtYo4.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Field report</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -180,9 +171,7 @@
 <article class="project reveal" data-type="explainer" style="--r:0.9deg">
   <span class="pin" data-pin="6" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="khampa" aria-label="Watch film: The Khampa Rebellion in Nepal">
-    <div class="media-back">
-      <img src="assets/2CHxM6YnlFA.jpg" alt="The Khampa Rebellion in Nepal — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/2CHxM6YnlFA.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Historical explainer</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -193,9 +182,7 @@
 <article class="project reveal" data-type="video" style="--r:-1.8deg">
   <span class="pin" data-pin="7" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="tanakpur" aria-label="Watch film: The Reality of Tanakpur Dam">
-    <div class="media-back">
-      <img src="assets/y0_OPrzZH5o.jpg" alt="The Reality of Tanakpur Dam — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/y0_OPrzZH5o.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Current affairs</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -206,9 +193,7 @@
 <article class="project reveal" data-type="video" style="--r:1.4deg">
   <span class="pin" data-pin="8" aria-hidden="true"></span>
   <button class="poster video-poster" data-project="ajit" aria-label="Watch film: The Case of Ajit Mijar">
-    <div class="media-back">
-      <img src="assets/g6zMNbAZZkM.jpg" alt="The Case of Ajit Mijar — published video thumbnail" loading="lazy">
-    </div>
+    <div class="media-back"><img src="assets/g6zMNbAZZkM.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Human rights report</span>
     <span class="play-circle" aria-hidden="true">▶</span>
   </button>
@@ -218,30 +203,27 @@
 </article>
 <article class="project reveal" data-type="photo" style="--r:-0.6deg">
   <span class="pin" data-pin="9" aria-hidden="true"></span>
-  <a class="poster photo-poster" href="https://www.diyopost.com/10/151014/" target="_blank" rel="noopener noreferrer">
-    <div class="media-back">
-      <img src="assets/mustang2.jpg" alt="Mustang landscape featured in Diyopost" loading="lazy" onerror="this.remove()">
-    </div>
+  <a class="poster photo-poster" href="https://www.diyopost.com/10/151014/" target="_blank" rel="noopener noreferrer" aria-label="Beyond the Himalaya: Mustang">
+    <div class="media-back"><img src="assets/mustang2.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Photo essay / 2025</span>
   </a>
   <div class="project-info">
-    <div><h3>Beyond the Himalaya: Mustang</h3><p>Landscape & culture · Diyopost</p></div>
-    <a class="text-button" href="https://www.diyopost.com/10/151014/" target="_blank" rel="noopener noreferrer">Read story</a>
+    <div><h3>Beyond the Himalaya: Mustang</h3><p>Landscape &amp; culture · Diyopost</p></div>
+    <a class="text-button" href="https://www.diyopost.com/10/151014/" target="_blank" rel="noopener noreferrer" aria-label="Read story: Beyond the Himalaya: Mustang">Read story</a>
   </div>
 </article>
 <article class="project reveal" data-type="photo" style="--r:1.1deg">
   <span class="pin" data-pin="10" aria-hidden="true"></span>
-  <a class="poster photo-poster flood" href="https://www.diyopost.com/09/167877/" target="_blank" rel="noopener noreferrer">
-    <div class="media-back">
-      <img src="assets/flood.jpg" alt="Flooding at Chobhar in a Diyopost photo report" loading="lazy" onerror="this.remove()">
-    </div>
+  <a class="poster photo-poster" href="https://www.diyopost.com/09/167877/" target="_blank" rel="noopener noreferrer" aria-label="When the river rises">
+    <div class="media-back"><img src="assets/flood.jpg" alt="" loading="lazy"></div>
     <span class="project-label">Photo report / 2026</span>
   </a>
   <div class="project-info">
     <div><h3>When the river rises</h3><p>Chobhar floods · Diyopost</p></div>
-    <a class="text-button" href="https://www.diyopost.com/09/167877/" target="_blank" rel="noopener noreferrer">Read story</a>
+    <a class="text-button" href="https://www.diyopost.com/09/167877/" target="_blank" rel="noopener noreferrer" aria-label="Read story: When the river rises">Read story</a>
   </div>
 </article>
+<!-- PROJECTS:END -->
 <!-- BLOG:START (made by build-blog.mjs, do not edit) -->
 <article class="project reveal blog-card" data-type="blog" style="--r:-1.2deg">
   <span class="pin" data-pin="blog-1" aria-hidden="true"></span>
@@ -267,26 +249,26 @@
   <div class="kraft-board">
    <div class="id-card">
     <span class="pin" aria-hidden="true"></span>
-    <div class="id-photo"><img src="assets/portrait-full.jpg" alt="Prakash BC, published author portrait" loading="lazy" onerror="this.remove()"><span class="id-tape">Storyteller</span></div>
-    <h3 class="id-name">Prakash <span>BC</span></h3>
+    <div class="id-photo"><img src="assets/portrait-full.jpg" data-photo="portrait" alt="Prakash BC, published author portrait" loading="lazy" onerror="this.remove()"><span class="id-tape" data-edit="id_tape">Storyteller</span></div>
+    <h3 class="id-name" data-edit="hero_name_split">Prakash <span>BC</span></h3>
     <ul class="id-info">
-     <li><span aria-hidden="true">⌖</span>Kathmandu, Nepal</li>
-     <li><span aria-hidden="true">✉</span><a href="mailto:bcprakash0234@gmail.com">bcprakash0234@gmail.com</a></li>
-     <li><span aria-hidden="true">▶</span>Visual storyteller · Video editor</li>
+     <li><span aria-hidden="true">⌖</span><bdi data-edit="location">Kathmandu, Nepal</bdi></li>
+     <li><span aria-hidden="true">✉</span><a href="mailto:bcprakash0234@gmail.com" data-edit="email">bcprakash0234@gmail.com</a></li>
+     <li><span aria-hidden="true">▶</span><bdi data-edit="role">Visual storyteller · Video editor</bdi></li>
     </ul>
    </div>
-   <figure class="clip-photo"><span class="binder" aria-hidden="true"></span><img src="assets/flood.jpg" alt="Flooding at Chobhar, photographed by Prakash BC" loading="lazy" onerror="this.remove()"><figcaption>In the field</figcaption></figure>
+   <figure class="clip-photo"><span class="binder" aria-hidden="true"></span><img src="assets/flood.jpg" data-photo="field_photo" alt="" loading="lazy" onerror="this.remove()"><figcaption data-edit="photo_caption">In the field</figcaption></figure>
   </div>
   <div class="burnt-paper dossier-paper">
    <span class="pin" aria-hidden="true"></span>
-   <h3 class="bar">About me</h3>
-   <p>Versatile Visual Storyteller, Video Editor, Photographer, and Graphic Designer with 7+ years in Nepal’s broadcast and digital media. Specializing in investigative documentaries, socio-environmental narratives, and end-to-end Adobe Suite post-production (editing, color grading, motion graphics, sound design). A visual journalist from the Dalit community of Dadeldhura, Sudurpashchim, bringing authentic perspectives to grassroots reporting, climate vulnerability, and social exclusion. Co-creator of The Insider and the Yasai Bela podcast at Diyopost.com, amplifying marginalized voices and leveraging a 56K+ digital audience for public awareness.</p>
-   <h3 class="bar">Work experience</h3>
-   <p>With experience across radio, digital media and investigative journalism, I bring a complete production perspective — from the first interview to the final cut.</p>
+   <h3 class="bar" data-edit="heading_about">About me</h3>
+   <p data-edit="about">Versatile Visual Storyteller, Video Editor, Photographer, and Graphic Designer with 7+ years in Nepal’s broadcast and digital media. Specializing in investigative documentaries, socio-environmental narratives, and end-to-end Adobe Suite post-production (editing, color grading, motion graphics, sound design). A visual journalist from the Dalit community of Dadeldhura, Sudurpashchim, bringing authentic perspectives to grassroots reporting, climate vulnerability, and social exclusion. Co-creator of The Insider and the Yasai Bela podcast at Diyopost.com, amplifying marginalized voices and leveraging a 56K+ digital audience for public awareness.</p>
+   <h3 class="bar" data-edit="heading_experience">Work experience</h3>
+   <p data-edit="experience">With experience across radio, digital media and investigative journalism, I bring a complete production perspective — from the first interview to the final cut.</p>
    <div class="metrics">
-     <div><strong>7+</strong><span>Years in media</span></div>
-     <div><strong>20+</strong><span>Investigative episodes</span></div>
-     <div><strong>56K+</strong><span>Social followers</span></div>
+     <div><strong data-edit="number_1">7+</strong><span data-edit="number_1_label">Years in media</span></div>
+     <div><strong data-edit="number_2">20+</strong><span data-edit="number_2_label">Investigative episodes</span></div>
+     <div><strong data-edit="number_3">56K+</strong><span data-edit="number_3_label">Social followers</span></div>
    </div>
   </div>
  </div>
@@ -295,21 +277,21 @@
 
 <!-- ============ SERVICES: CLIPBOARD ============ -->
 <section id="services" class="services wrap">
- <p class="chalk chalk-quote reveal">“Thoughtful production, grounded in real stories.”</p>
+ <p class="chalk chalk-quote reveal" data-edit="quote">“Thoughtful production, grounded in real stories.”</p>
  <div class="services-layout reveal">
   <div class="clipboard">
    <span class="clip-metal" aria-hidden="true"></span>
    <div class="clip-paper">
     <div class="burnt-paper skills-paper">
-     <h3 class="bar">What I do</h3>
-     <h2>From first frame<br>to final cut<span class="accent">.</span></h2>
-     <div class="service-list">
+     <h3 class="bar" data-edit="heading_services">What I do</h3>
+     <h2><bdi data-edit="services_title">From first frame<br>to final cut</bdi><span class="accent">.</span></h2>
+     <div class="service-list" data-edit="services">
       <details open>
-        <summary><span class="svc">Filmmaking & videography</span><span class="toggle"></span></summary>
+        <summary><span class="svc">Filmmaking &amp; videography</span><span class="toggle"></span></summary>
         <p>Documentary films, field production, interviews, multi-camera filming and cinematic visual storytelling.</p>
       </details>
       <details>
-        <summary><span class="svc">Editing & post-production</span><span class="toggle"></span></summary>
+        <summary><span class="svc">Editing &amp; post-production</span><span class="toggle"></span></summary>
         <p>Editing, color grading, motion graphics and sound design using Premiere Pro, After Effects and Audition.</p>
       </details>
       <details>
@@ -322,14 +304,14 @@
       </details>
      </div>
     </div>
-    <p class="red-note note-clip">Many of the stories he told<br>are about people who are<br><u>too often overlooked</u>.</p>
+    <p class="red-note note-clip" data-edit="side_note">Many of the stories he told<br>are about people who are<br><u>too often overlooked.</u></p>
    </div>
   </div>
   <div class="side-evidence">
    <div class="software crumple-note">
     <span class="pin" aria-hidden="true"></span>
-    <h3>Software skills</h3>
-    <div class="sw-grid">
+    <h3 data-edit="heading_software">Software skills</h3>
+    <div class="sw-grid" data-edit="software">
      <span><b class="sw pr">Pr</b>Premiere Pro</span>
      <span><b class="sw ae">Ae</b>After Effects</span>
      <span><b class="sw au">Au</b>Audition</span>
@@ -340,8 +322,8 @@
    </div>
    <div class="sketch-note">
     <span class="tape-y" aria-hidden="true"></span>
-    <span class="sketch-circle">Training</span>
-    <ul class="training-list">
+    <span class="sketch-circle" data-edit="heading_training">Training</span>
+    <ul class="training-list" data-edit="training">
      <li>Digital Investigations</li>
      <li>GEDSI (Gender, Equality, Disability, and Social Inclusion) Storytelling</li>
      <li>Mobile Journalism (MoJo) for Investigative Media</li>
@@ -357,9 +339,9 @@
 <div class="intro reveal">
  <div class="burnt-paper memo">
   <span class="tape-y tape-tl" aria-hidden="true"></span>
-  <h2 class="bar"><span class="eyebrow">My approach</span></h2>
-  <h2 class="memo-title">Behind the lens.<br> <em>Beyond the surface.</em></h2>
-  <p>I'm Prakash, a visual storyteller from Dadeldhura. I work at the intersection of journalism, cinema and everyday life, turning complex realities into human stories.</p>
+  <h2 class="bar"><span class="eyebrow" data-edit="heading_approach">My approach</span></h2>
+  <h2 class="memo-title"><bdi data-edit="approach_title">Behind the lens.</bdi><br> <em data-edit="approach_title_red">Beyond the surface.</em></h2>
+  <p data-edit="approach">I'm Prakash, a visual storyteller from Dadeldhura. I work at the intersection of journalism, cinema and everyday life, turning complex realities into human stories.</p>
  </div>
 </div>
 
@@ -367,18 +349,18 @@
  <div class="case-folder old-paper">
 
   <div class="folder-contact">
-   <p class="folder-label">Get in touch</p>
-   <p>Have a film, story or<br>collaboration in mind?<br>I'd love to hear about it.</p>
-   <a href="mailto:bcprakash0234@gmail.com">bcprakash0234@gmail.com</a>
+   <p class="folder-label" data-edit="heading_contact">Get in touch</p>
+   <p data-edit="contact">Have a film, story or<br>collaboration in mind?<br>I'd love to hear about it.</p>
+   <a href="mailto:bcprakash0234@gmail.com" data-edit="email">bcprakash0234@gmail.com</a>
    <button id="copy-email" class="text-button" type="button">Copy email</button>
   </div>
  </div>
 </div>
-</div><footer class="wrap"><span>© <span id="year">2026</span> Prakash BC</span><a href="admin/" rel="nofollow">Log in</a><a href="#top">Back to top ↑</a></footer></section>
+</div><footer class="wrap"><span>© <span id="year">2026</span> <bdi data-edit="hero_name">Prakash BC</bdi></span><a href="admin/" rel="nofollow">Log in</a><a href="#top">Back to top ↑</a></footer></section>
 </main>
 <dialog id="project-dialog" aria-labelledby="dialog-title">
   <div class="dialog-top">
-    <span>Case file / Prakash BC / Portfolio</span>
+    <span>Case file / <bdi data-edit="hero_name">Prakash BC</bdi> / Portfolio</span>
     <button class="close" aria-label="Close project">×</button>
   </div>
   <div id="dialog-media" class="dialog-media"></div>
@@ -393,4 +375,5 @@
   </div>
 </dialog>
 <div id="status" class="status" aria-live="polite"></div>
+<script type="application/json" id="project-data">{"insider":{"title":"The Insider","category":"Investigative series · Diyo Post","video":"3IllCcSMUfc","playlist":"PLByJF1_S8Xux6wrsrWujm1oiZdvIvgoO4","description":"An investigative documentary series examining public accountability, power and issues that deserve a closer look. Featured episode: an investigation into the SmartCell–Ncell story."},"podcast":{"title":"Yesai Bela","category":"Podcast · Diyo Post","video":"GocO8ZLArkw","playlist":"PLByJF1_S8XuwtWvdfBFPHiGzuhP7yN6B7","description":"Conversations with people whose lived experiences bring complex social and environmental questions into focus. The featured episode follows a four-decade journey of bird and wetland conservation."},"coldtruth":{"title":"Cold Truth","category":"Investigative series · Diyo Post","video":"r8pPfkSzHuI","playlist":"PLByJF1_S8XuwC_1hCBwW9j0OyxpWZjsEl","description":"Investigative reporting exploring unresolved questions and overlooked stories. The featured episode examines the disappearance of Dilnath."},"betrawati":{"title":"Betrawati in Ruins","category":"Aerial documentary · Diyo Post","video":"CSPFXimuYyE","playlist":"","description":"Aerial footage documenting the devastation in Betrawati and its effects on history, community and human dignity."},"karnali":{"title":"Karnali’s Unheard Voices","category":"Community storytelling · Diyo Post","video":"bEimhsEtYo4","playlist":"","description":"A report bringing attention to voices from Karnali that struggle to reach the centres of decision-making."},"khampa":{"title":"The Khampa Rebellion in Nepal","category":"Historical explainer · Thahayatra TV","video":"2CHxM6YnlFA","playlist":"","description":"A visual explainer exploring the history and context of the Khampa rebellion in Nepal."},"tanakpur":{"title":"The Reality of Tanakpur Dam","category":"Current affairs explainer · Thahayatra TV","video":"y0_OPrzZH5o","playlist":"","description":"An explainer examining the Tanakpur Dam and the questions surrounding it."},"ajit":{"title":"The Case of Ajit Mijar","category":"Human rights reporting · Diyo Post","video":"g6zMNbAZZkM","playlist":"","description":"A Diyo Post report examining the case of Ajit Mijar and the unanswered questions surrounding his death."}}</script>
 </body></html>

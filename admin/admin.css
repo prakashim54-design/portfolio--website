@@ -1,4 +1,4 @@
-/* Blog admin page */
+/* Site admin page */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: #efe9dc; color: #1d1b18; font: 1rem/1.6 Mukta,'Nirmala UI',Arial,sans-serif; }
@@ -19,12 +19,12 @@ h1 { margin: 0; font-size: 1.6rem; line-height: 1.3; }
 .password input { padding-right: 54px; }
 #eye { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #6a6255; }
 #eye[aria-pressed=true] { color: #a8231c; }
-.login label.check { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+label.check:not(.button) { display: flex; align-items: center; gap: 10px; font-weight: 400; }
 .check input { width: 20px; height: 20px; margin: 0; accent-color: #a8231c; }
 .login summary { text-decoration: underline; cursor: pointer; }
 label:not(.button), .field { display: grid; gap: 6px; font-weight: 700; }
 small { color: #6a6255; font-weight: 400; }
-input, textarea, #body { width: 100%; padding: 10px 12px; border: 1px solid #a99f8b; border-radius: 4px; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+input, textarea, select, #body { width: 100%; padding: 10px 12px; border: 1px solid #a99f8b; border-radius: 4px; background: #fff; color: inherit; font: inherit; font-weight: 400; }
 input[type=date] { width: auto; justify-self: start; }
 input[type=file] { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
 textarea { resize: vertical; }
@@ -55,3 +55,20 @@ button:disabled { opacity: .55; cursor: wait; }
 #body h2 { font-size: 1.5rem; }
 #body blockquote { margin: 1em 0; padding-left: 16px; border-left: 4px solid #a8231c; }
 .hint { margin: 0; color: #6a6255; font-size: .9rem; }
+.tabs { display: flex; gap: 6px; justify-content: center; padding: 10px 14px 0; background: #161616; }
+.tabs button { padding: 9px 16px; border: 0; border-radius: 6px 6px 0 0; background: none; color: #fff; }
+.tabs button:hover { background: #333; }
+.tabs button[aria-current=true] { background: #efe9dc; color: #1d1b18; }
+.sections { display: grid; gap: 14px; }
+details.card { display: block; padding: 0 26px; }
+details.card summary { margin: 0 -26px; padding: 16px 26px; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+details.card .field { margin-bottom: 20px; }
+.photo { display: grid; gap: 10px; justify-items: start; }
+.photo img { max-width: 100%; max-height: 220px; border-radius: 4px; }
+.save-bar { position: sticky; bottom: 0; padding: 12px 0; background: #efe9dc; }
+.movable { display: flex; gap: 6px; }
+.movable button:first-child { flex: 1; min-width: 0; }
+.movable .move { flex: none; justify-content: center; width: 46px; }
+.move:disabled { opacity: .3; cursor: default; }
+#save-order { margin-top: 14px; }
+@media (max-width: 480px) { .posts img { width: 72px; height: 42px; } .movable .move { width: 38px; padding: 0; } .tabs button { padding: 9px 11px; } }

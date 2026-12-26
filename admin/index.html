@@ -4,17 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="same-origin">
-<title>Blog admin — Prakash BC</title>
+<title>Site admin — Prakash BC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Mukta:wght@400;700&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=3">
-<script src="/admin/admin.js?v=2" defer></script>
+<link rel="stylesheet" href="/admin/admin.css?v=4">
+<script src="/admin/admin.js?v=3" defer></script>
 </head>
 <body>
 <header class="top">
-  <strong>Blog admin</strong>
+  <strong>Site admin</strong>
   <nav><a href="/" target="_blank">View site</a><button type="button" id="logout" class="link" hidden>Log out</button></nav>
 </header>
+<nav id="tabs" class="tabs" aria-label="What to edit" hidden>
+  <button type="button" data-tab="posts">Blog</button>
+  <button type="button" data-tab="projects">Projects</button>
+  <button type="button" data-tab="texts">Text &amp; photos</button>
+</nav>
 <main>
 <p id="message" class="message" role="status" hidden></p>
 
@@ -73,6 +78,35 @@
     <button type="button" id="delete" class="link danger" hidden>Delete post</button>
   </div>
   <p class="hint">A draft is not shown on the site, but the GitHub repository is public, so do not write secrets in it.</p>
+</form>
+
+<section id="projects" hidden>
+  <div class="row"><h1>Projects</h1><button type="button" id="new-project" class="primary">+ New project</button></div>
+  <p class="hint">These are the cards under Work. Use the arrows to change their order.</p>
+  <button type="button" id="save-order" class="primary" hidden>Save new order</button>
+  <ul id="project-list" class="posts"></ul>
+</section>
+
+<form id="project" class="card" hidden>
+  <button type="button" class="link" data-back>← All projects</button>
+  <label>Title<input name="title" maxlength="200" required></label>
+  <label>Category in the Work menu<select name="type"></select></label>
+  <label>YouTube link <small>the video plays on the site</small><input name="youtube" maxlength="500" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+  <label>Story link <small>for a photo story or article on another site. Used only without a YouTube link</small><input name="link" maxlength="500" inputmode="url" placeholder="https://"></label>
+  <div class="field"><span>Photo <small>without one, the YouTube picture is used</small></span><div id="project-photo"></div></div>
+  <label>Small label on the photo <small>for example: Documentary</small><input name="label" maxlength="60"></label>
+  <label>Line under the title<input name="subtitle" maxlength="200"></label>
+  <label>Small line above the title when the video is open<input name="category" maxlength="200"></label>
+  <label>Description when the video is open<textarea name="description" rows="4" maxlength="3000"></textarea></label>
+  <label class="check"><input type="checkbox" name="hide"> Hide from the site</label>
+  <div class="actions"><button class="primary">Save</button><button type="button" id="delete-project" class="link danger" hidden>Delete project</button></div>
+</form>
+
+<form id="texts" class="sections" hidden>
+  <h1>Text &amp; photos</h1>
+  <p class="hint">Change what you want, then press Save once.</p>
+  <div id="fields" class="sections"></div>
+  <div class="save-bar"><button class="primary">Save changes</button></div>
 </form>
 </main>
 </body></html>

@@ -28,72 +28,8 @@ document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
 
 
 /* ---------- 2. Project data ----------
-   To add a new video project: copy one block below, give it a
-   new key, and use the same key in index.html (data-project="..."). */
-const projects = {
-  insider: {
-    title: 'The Insider',
-    type: 'series',
-    category: 'Investigative series · Diyo Post',
-    video: '3IllCcSMUfc',
-    playlist: 'PLByJF1_S8Xux6wrsrWujm1oiZdvIvgoO4',
-    episode: 'SmartCell–Ncell investigation',
-    description: 'An investigative documentary series examining public accountability, power and issues that deserve a closer look. Featured episode: an investigation into the SmartCell–Ncell story.'
-  },
-  podcast: {
-    title: 'Yesai Bela',
-    type: 'series',
-    category: 'Podcast · Diyo Post',
-    video: 'GocO8ZLArkw',
-    playlist: 'PLByJF1_S8XuwtWvdfBFPHiGzuhP7yN6B7',
-    episode: 'Birds, wetlands and four decades of conservation',
-    description: 'Conversations with people whose lived experiences bring complex social and environmental questions into focus. The featured episode follows a four-decade journey of bird and wetland conservation.'
-  },
-  coldtruth: {
-    title: 'Cold Truth',
-    type: 'series',
-    category: 'Investigative series · Diyo Post',
-    video: 'r8pPfkSzHuI',
-    playlist: 'PLByJF1_S8XuwC_1hCBwW9j0OyxpWZjsEl',
-    episode: 'The disappearance of Dilnath',
-    description: 'Investigative reporting exploring unresolved questions and overlooked stories. The featured episode examines the disappearance of Dilnath.'
-  },
-  betrawati: {
-    title: 'Betrawati in Ruins',
-    type: 'video',
-    category: 'Aerial documentary · Diyo Post',
-    video: 'CSPFXimuYyE',
-    description: 'Aerial footage documenting the devastation in Betrawati and its effects on history, community and human dignity.'
-  },
-  karnali: {
-    title: 'Karnali’s Unheard Voices',
-    type: 'video',
-    category: 'Community storytelling · Diyo Post',
-    video: 'bEimhsEtYo4',
-    description: 'A report bringing attention to voices from Karnali that struggle to reach the centres of decision-making.'
-  },
-  khampa: {
-    title: 'The Khampa Rebellion in Nepal',
-    type: 'video',
-    category: 'Historical explainer · Thahayatra TV',
-    video: '2CHxM6YnlFA',
-    description: 'A visual explainer exploring the history and context of the Khampa rebellion in Nepal.'
-  },
-  tanakpur: {
-    title: 'The Reality of Tanakpur Dam',
-    type: 'video',
-    category: 'Current affairs explainer · Thahayatra TV',
-    video: 'y0_OPrzZH5o',
-    description: 'An explainer examining the Tanakpur Dam and the questions surrounding it.'
-  },
-  ajit: {
-    title: 'The Case of Ajit Mijar',
-    type: 'video',
-    category: 'Human rights reporting · Diyo Post',
-    video: 'g6zMNbAZZkM',
-    description: 'A Diyo Post report examining the case of Ajit Mijar and the unanswered questions surrounding his death.'
-  }
-};
+   Written into index.html by build-blog.mjs from content/site.json. */
+const projects = JSON.parse(document.querySelector('#project-data').textContent || '{}');
 
 
 /* ---------- 3. Work filters ---------- */
@@ -262,7 +198,7 @@ dialog.addEventListener('close', () => {
 
 
 /* ---------- 7. Copy email + footer year ---------- */
-const EMAIL = 'bcprakash0234@gmail.com';
+const EMAIL = document.querySelector('.folder-contact [data-edit="email"]').textContent;
 const statusBox = document.querySelector('#status');
 let statusTimer;
 

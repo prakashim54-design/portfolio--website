@@ -1,5 +1,5 @@
 /* =========================================================
-   Blog admin (server side). Runs on Vercel at /api/admin.
+   Site admin (server side). Runs on Vercel at /api/admin.
    The page the author sees is admin/index.html.
 
    Environment Variables in the Vercel project:
@@ -12,6 +12,7 @@
    Every save is one commit to GitHub. Vercel then rebuilds the site.
    ========================================================= */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { SECTIONS, TYPES } from './_fields.mjs';
 
 const API = process.env.GITHUB_API_URL || 'https://api.github.com';
 const OWNER = process.env.VERCEL_GIT_REPO_OWNER || 'prakashim54-design';
@@ -78,6 +79,25 @@ async function github(path, token, options = {}) {
 
 const repo = `/repos/${OWNER}/${REPO}`;
 
+// The texts, photos and projects of the home page
+async function readSite(token, version = BRANCH) {
+  const { data, errors } = await github('/graphql', token, {
+    method: 'POST',
+    body: {
+      query: `query($owner: String!, $name: String!, $path: String!) {
+        repository(owner: $owner, name: $name) { object(expression: $path) { ... on Blob { text } } }
+      }`,
+      variables: { owner: OWNER, name: REPO, path: `${version}:content/site.json` },
+    },
+  });
+  if (errors || !data?.repository) throw new Problem(502, 'The GitHub token cannot read this repository.');
+  try {
+    return JSON.parse(data.repository.object.text);
+  } catch {
+    throw new Problem(502, 'content/site.json is missing or damaged in the repository.');
+  }
+}
+
 async function readPosts(token) {
   const { data, errors } = await github('/graphql', token, {
     method: 'POST',
@@ -104,7 +124,8 @@ async function readPosts(token) {
 }
 
 // files: [{ path, text | base64 | remove }]. All of them go into one commit.
-async function commit(files, message, token) {
+// change(site), if given, edits content/site.json in that same commit.
+async function commit(files, message, token, change) {
   const tree = await Promise.all(files.map(async (file) => {
     const entry = { path: file.path, mode: '100644', type: 'blob' };
     if (file.remove) return { ...entry, sha: null };
@@ -116,7 +137,13 @@ async function commit(files, message, token) {
   for (let attempt = 1; ; attempt++) {
     const head = (await github(`${repo}/git/ref/heads/${BRANCH}`, token)).object.sha;
     const base = (await github(`${repo}/git/commits/${head}`, token)).tree.sha;
-    const newTree = await github(`${repo}/git/trees`, token, { method: 'POST', body: { base_tree: base, tree } });
+    const entries = [...tree];
+    if (change) {
+      const site = await readSite(token, head); // always the newest version, so nothing is lost
+      change(site);
+      entries.push({ path: 'content/site.json', mode: '100644', type: 'blob', content: `${JSON.stringify(site, null, 2)}\n` });
+    }
+    const newTree = await github(`${repo}/git/trees`, token, { method: 'POST', body: { base_tree: base, tree: entries } });
     const made = await github(`${repo}/git/commits`, token, { method: 'POST', body: { message, tree: newTree.sha, parents: [head] } });
     try {
       await github(`${repo}/git/refs/heads/${BRANCH}`, token, { method: 'PATCH', body: { sha: made.sha, force: false } });
@@ -128,8 +155,28 @@ async function commit(files, message, token) {
   }
 }
 
-/* ---------- Posts ---------- */
+/* ---------- Checks ---------- */
 const line = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const paragraph = (value, max) => String(value ?? '').replace(/\r/g, '').trim().slice(0, max);
+
+// Returns a function that accepts a photo: a path or address stays as it is,
+// a new one (a data: address) becomes a file in the same commit.
+function photoStore(files, name) {
+  return (value) => {
+    const source = String(value ?? '');
+    if (!source.startsWith('data:')) {
+      if (source && !/^(\/assets\/[\w./-]+|https:\/\/[^\s"<>]+)$/.test(source)) throw new Problem(400, 'The photo is not valid.');
+      return source;
+    }
+    const base64 = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/.exec(source)?.[1];
+    if (!base64?.startsWith('/9j/')) throw new Problem(400, 'A photo could not be read. Use a JPG, PNG or WebP photo.');
+    const path = `assets/${name}-${randomBytes(4).toString('hex')}.jpg`;
+    files.push({ path, base64 });
+    return `/${path}`;
+  };
+}
+
+/* ---------- Posts ---------- */
 
 function checkId(id) {
   if (!/^[\w-]{1,80}$/.test(id ?? '')) throw new Problem(400, 'Unknown post.');
@@ -146,18 +193,8 @@ async function save(input, token) {
     : `${input.date}-${nepal.slice(11, 19).replace(/:/g, '')}-${randomBytes(2).toString('hex')}`;
   const files = [];
 
-  // A new photo arrives as a data: address. Store it as a file and return its path.
-  const store = (source) => {
-    const base64 = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/.exec(source)?.[1];
-    if (!base64?.startsWith('/9j/')) throw new Problem(400, 'A photo could not be read. Use a JPG, PNG or WebP photo.');
-    const path = `assets/blog/${id}-${randomBytes(4).toString('hex')}.jpg`;
-    files.push({ path, base64 });
-    return `/${path}`;
-  };
-
-  let image = String(input.image ?? '');
-  if (image.startsWith('data:')) image = store(image);
-  else if (image && !/^(\/assets\/[\w./-]+|https:\/\/[^\s"<>]+)$/.test(image)) throw new Problem(400, 'The main photo is not valid.');
+  const store = photoStore(files, `blog/${id}`);
+  const image = store(input.image);
 
   const body = String(input.body ?? '').replace(/src="(data:[^"]*)"/g, (_, source) => `src="${store(source)}"`);
   if (!input.draft && !body.replace(/<(?!img)[^>]*>|&nbsp;|\s/g, '')) throw new Problem(400, 'Write the post first.');
@@ -166,6 +203,70 @@ async function save(input, token) {
   files.push({ path: `content/posts/${id}.json`, text: `${JSON.stringify(post, null, 2)}\n` });
   await commit(files, `${input.id ? 'Update' : 'Add'} blog post: ${title}`, token);
   return { ...post, id };
+}
+
+/* ---------- Texts and photos ---------- */
+const FIELDS = new Map(SECTIONS.flatMap(([, fields]) => fields.map(([key, label, kind]) => [key, { label, kind }])));
+const REQUIRED = ['hero_name', 'email', 'site_title', 'portrait'];
+
+// input holds only the fields that were changed
+async function saveTexts(input, token) {
+  const files = [];
+  const text = {};
+  for (const [key, value] of Object.entries(input)) {
+    const field = FIELDS.get(key);
+    if (!field) throw new Problem(400, 'Unknown field.');
+    if (field.kind === 'photo') text[key] = photoStore(files, `site/${key}`)(value);
+    else if (field.kind === 'text' || field.kind === 'film') text[key] = line(value, 200);
+    else text[key] = paragraph(value, 5000);
+    if (REQUIRED.includes(key) && !text[key]) throw new Problem(400, `“${field.label}” cannot be empty.`);
+  }
+  if (text.email !== undefined && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(text.email)) throw new Problem(400, 'The email address is not correct.');
+  if (!Object.keys(text).length) throw new Problem(400, 'Nothing was changed.');
+  await commit(files, 'Update site texts and photos', token, (site) => Object.assign(site.text, text));
+  return text;
+}
+
+/* ---------- Projects ---------- */
+function youtube(value) {
+  const link = line(value, 500);
+  if (!link) return { video: '', playlist: '' };
+  let url;
+  try { url = new URL(/^https?:/i.test(link) ? link : `https://${link}`); } catch { /* handled below */ }
+  const host = url?.hostname.replace(/^(www|m|music)\./, '');
+  let video = '';
+  if (host === 'youtu.be') video = url.pathname.slice(1).split('/')[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') video = url.searchParams.get('v') ?? /^\/(?:shorts|embed|live)\/([^/]+)/.exec(url.pathname)?.[1] ?? '';
+  if (!/^[\w-]{11}$/.test(video)) throw new Problem(400, 'This is not a YouTube video link. Open the video on YouTube and copy its link.');
+  const playlist = url.searchParams.get('list') ?? '';
+  return { video, playlist: /^PL[\w-]{10,60}$/.test(playlist) ? playlist : '' };
+}
+
+async function saveProject(input, token) {
+  const title = line(input.title, 200);
+  if (!title) throw new Problem(400, 'Write a title.');
+  if (!Object.hasOwn(TYPES, input.type ?? '')) throw new Problem(400, 'Choose a category.');
+  const link = line(input.link, 500);
+  if (link && !/^https?:\/\/[^\s"<>]+$/i.test(link)) throw new Problem(400, 'The story link must start with https://');
+  const { video, playlist } = youtube(input.youtube);
+  if (!video && !link) throw new Problem(400, 'Add a YouTube link or a story link.');
+
+  const id = input.id ? checkId(input.id) : `p-${randomBytes(4).toString('hex')}`;
+  const files = [];
+  const image = photoStore(files, `site/${id}`)(input.image);
+  if (!image && !video) throw new Problem(400, 'Choose a photo.');
+  const project = {
+    id, title, type: input.type, label: line(input.label, 60), image, video, playlist, link,
+    subtitle: line(input.subtitle, 200), category: line(input.category, 200),
+    description: paragraph(input.description, 3000), hidden: Boolean(input.hidden),
+  };
+  await commit(files, `${input.id ? 'Update' : 'Add'} project: ${title}`, token, ({ projects }) => {
+    const at = projects.findIndex((p) => p.id === id);
+    if (at >= 0) projects[at] = project;
+    else if (input.id) throw new Problem(404, 'This project was already deleted.');
+    else projects.unshift(project); // a new one comes first
+  });
+  return project;
 }
 
 /* ---------- Requests ---------- */
@@ -195,7 +296,23 @@ async function handle(request) {
 
   if (!signedIn(request, config)) throw new Problem(401, 'Please log in.');
 
-  if (input.action === 'list') return json({ posts: await readPosts(config.token) });
+  if (input.action === 'list') {
+    const [posts, site] = await Promise.all([readPosts(config.token), readSite(config.token)]);
+    return json({ posts, site, sections: SECTIONS, types: TYPES });
+  }
+  if (input.action === 'saveTexts') return json({ text: await saveTexts(input.text ?? {}, config.token) });
+  if (input.action === 'saveProject') return json({ project: await saveProject(input.project ?? {}, config.token) });
+  if (input.action === 'deleteProject') {
+    const id = checkId(input.id);
+    await commit([], `Delete project ${id}`, config.token, (site) => { site.projects = site.projects.filter((p) => p.id !== id); });
+    return json({ ok: true });
+  }
+  if (input.action === 'orderProjects') {
+    const ids = Array.isArray(input.ids) ? input.ids : [];
+    const place = (p) => (ids.includes(p.id) ? ids.indexOf(p.id) : -1);
+    await commit([], 'Change the order of projects', config.token, (site) => { site.projects.sort((a, b) => place(a) - place(b)); });
+    return json({ ok: true });
+  }
   if (input.action === 'save') return json({ post: await save(input.post ?? {}, config.token) });
   if (input.action === 'delete') {
     await commit([{ path: `content/posts/${checkId(input.id)}.json`, remove: true }], `Delete blog post ${input.id}`, config.token);
