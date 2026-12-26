@@ -297,19 +297,3 @@ document.querySelector('#year').textContent = new Date().getFullYear();
   if (document.fonts) document.fonts.ready.then(redraw);
   redraw();
 })();
-
-/* ---------- Blog headlines fill the width of their card ---------- */
-const HEADLINE_MIN = 27; // px. A longer title goes on two lines
-const fitHeadline = (h3) => {
-  const link = h3.firstElementChild;
-  const style = getComputedStyle(h3);
-  const room = h3.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  if (!link || room <= 0) return; // the card is hidden now
-  link.style.cssText = 'display:inline-block;white-space:nowrap;font-size:100px';
-  const size = Math.floor((room / link.offsetWidth) * 99);
-  link.style.cssText = `font-size:${Math.max(HEADLINE_MIN, Math.min(size, Math.round(room * 0.12)))}px`;
-};
-const headlines = document.querySelectorAll('.blog-card h3');
-const headlineWatcher = new ResizeObserver((entries) => entries.forEach((e) => fitHeadline(e.target)));
-headlines.forEach((h3) => headlineWatcher.observe(h3));
-document.fonts?.ready.then(() => headlines.forEach(fitHeadline));
