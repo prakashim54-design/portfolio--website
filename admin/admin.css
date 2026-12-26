@@ -8,7 +8,20 @@ body { margin: 0; background: #efe9dc; color: #1d1b18; font: 1rem/1.6 Mukta,'Nir
 main { width: min(820px,calc(100% - 28px)); margin: 30px auto 80px; }
 h1 { margin: 0; font-size: 1.6rem; line-height: 1.3; }
 .card { display: grid; gap: 20px; padding: 26px; background: #fffdf7; border: 1px solid #d8cfbb; border-radius: 6px; }
-.narrow { max-width: 380px; margin: 60px auto; }
+.login { width: min(400px,100%); margin: 50px auto 0; }
+.logo { display: grid; justify-items: center; gap: 8px; margin-bottom: 24px; color: inherit; font: 600 1.3rem Montserrat,Arial,sans-serif; text-decoration: none; }
+.login .card { gap: 8px; margin-bottom: 20px; }
+.login .card > label:first-child { margin-bottom: 10px; }
+.login input:not([type=checkbox]) { min-height: 50px; font-size: 1.1rem; }
+.login a, .login summary { color: #4a4438; }
+.login .row { margin-top: 14px; }
+.password { position: relative; }
+.password input { padding-right: 54px; }
+#eye { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #6a6255; }
+#eye[aria-pressed=true] { color: #a8231c; }
+.login label.check { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: #a8231c; }
+.login summary { text-decoration: underline; cursor: pointer; }
 label:not(.button), .field { display: grid; gap: 6px; font-weight: 700; }
 small { color: #6a6255; font-weight: 400; }
 input, textarea, #body { width: 100%; padding: 10px 12px; border: 1px solid #a99f8b; border-radius: 4px; background: #fff; color: inherit; font: inherit; font-weight: 400; }

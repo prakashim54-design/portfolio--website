@@ -56,11 +56,13 @@ Work filters
 
 Blog
 ----
-  Write posts at  <site address>/admin  and log in with the admin password.
+  Write posts at  <site address>/admin  (or /login, or "Log in" at the bottom
+  of the site) with the username and password.
   The site updates 1-2 minutes after Publish.
     admin/ ............... the admin page
     api/admin.mjs ........ its server part (login, saving to GitHub)
   Vercel > Settings > Environment Variables must have:
+    ADMIN_USERNAME ....... login name (without it: prakash)
     ADMIN_PASSWORD ....... at least 12 characters
     GITHUB_TOKEN ......... fine-grained token, only this repository,
                            Contents: Read and write

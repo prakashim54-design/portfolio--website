@@ -7,8 +7,8 @@
 <title>Blog admin — Prakash BC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Mukta:wght@400;700&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=1">
-<script src="/admin/admin.js?v=1" defer></script>
+<link rel="stylesheet" href="/admin/admin.css?v=3">
+<script src="/admin/admin.js?v=2" defer></script>
 </head>
 <body>
 <header class="top">
@@ -18,12 +18,18 @@
 <main>
 <p id="message" class="message" role="status" hidden></p>
 
-<form id="login" class="card narrow" hidden>
-  <h1>Log in</h1>
-  <input type="text" name="username" value="admin" autocomplete="username" hidden>
-  <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-  <button class="primary">Log in</button>
-</form>
+<section id="login-view" class="login" hidden>
+  <a class="logo" href="/"><img src="/admin/logo.svg" alt="" width="84" height="84"><span>Prakash BC</span></a>
+  <form id="login" class="card">
+    <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label for="password">Password</label>
+    <div class="password"><input type="password" id="password" name="password" autocomplete="current-password" required>
+      <button type="button" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div class="row"><label class="check"><input type="checkbox" name="remember"> Remember me</label><button class="primary">Log in</button></div>
+  </form>
+  <details><summary>Lost your password?</summary><p>In Vercel, open the project, then Settings → Environment Variables. Write a new ADMIN_PASSWORD and redeploy.</p></details>
+  <p><a href="/">← Go to Prakash BC</a></p>
+</section>
 
 <section id="list" hidden>
   <div class="row"><h1>Posts</h1><button type="button" id="new" class="primary">+ New post</button></div>

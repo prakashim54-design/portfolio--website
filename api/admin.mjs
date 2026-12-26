@@ -2,8 +2,9 @@
    Blog admin (server side). Runs on Vercel at /api/admin.
    The page the author sees is admin/index.html.
 
-   Needs two Environment Variables in the Vercel project:
+   Environment Variables in the Vercel project:
      ADMIN_PASSWORD   the login password, at least 12 characters
+     ADMIN_USERNAME   optional, the login name. Without it: prakash
      GITHUB_TOKEN     fine-grained token, only for this repository,
                       permission: Contents = Read and write
    Never write either of them in a file: this repository is public.
@@ -17,7 +18,7 @@ const OWNER = process.env.VERCEL_GIT_REPO_OWNER || 'prakashim54-design';
 const REPO = process.env.VERCEL_GIT_REPO_SLUG || 'portfolio--website';
 const BRANCH = 'master';
 const COOKIE = '__Host-admin';
-const DAYS = 14; // how long a login lasts
+const DAYS = 14; // how long a login lasts with "Remember me" (without it: 1 day)
 
 class Problem extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -36,15 +37,15 @@ function settings() {
   const token = process.env.GITHUB_TOKEN ?? '';
   if (!password || !token) throw new Problem(503, 'Setup is not finished: add ADMIN_PASSWORD and GITHUB_TOKEN in Vercel, then redeploy.');
   if (password.length < 12) throw new Problem(503, 'ADMIN_PASSWORD in Vercel is too short. Use at least 12 characters, then redeploy.');
-  return { password, token };
+  return { username: (process.env.ADMIN_USERNAME || 'prakash').trim().toLowerCase(), password, token };
 }
 
 // Changing the password or the token signs everyone out
 const sign = (text, { password, token }) => createHmac('sha256', hash(`${password}\n${token}`)).update(text).digest('hex');
 
-function newCookie(config) {
-  const until = String(Date.now() + DAYS * 864e5);
-  return `${COOKIE}=${until}.${sign(until, config)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Strict`;
+function newCookie(config, remember) {
+  const until = String(Date.now() + (remember ? DAYS : 1) * 864e5);
+  return `${COOKIE}=${until}.${sign(until, config)}; Path=/;${remember ? ` Max-Age=${DAYS * 86400};` : ''} HttpOnly; Secure; SameSite=Strict`;
 }
 
 function signedIn(request, config) {
@@ -180,11 +181,13 @@ async function handle(request) {
   if (!input || typeof input !== 'object') throw new Problem(400, 'Not a valid request.');
 
   if (input.action === 'login') {
-    if (!same(String(input.password ?? ''), config.password)) {
+    const nameOk = same(String(input.username ?? '').trim().toLowerCase(), config.username);
+    const passwordOk = same(String(input.password ?? ''), config.password);
+    if (!nameOk || !passwordOk) {
       await new Promise((resolve) => setTimeout(resolve, 1500)); // slows down guessing
-      throw new Problem(401, 'Wrong password.');
+      throw new Problem(401, 'The username or password is not correct.');
     }
-    return json({ ok: true }, 200, { 'Set-Cookie': newCookie(config) });
+    return json({ ok: true }, 200, { 'Set-Cookie': newCookie(config, input.remember === true) });
   }
   if (input.action === 'logout') {
     return json({ ok: true }, 200, { 'Set-Cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` });

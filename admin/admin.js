@@ -1,6 +1,7 @@
 /* Blog admin page. The server side is api/admin.mjs. */
 const $ = (selector) => document.querySelector(selector);
 const loginForm = $('#login');
+const loginView = $('#login-view');
 const listView = $('#list');
 const editForm = $('#edit');
 const body = $('#body');
@@ -21,8 +22,9 @@ function say(text, bad = false) {
 }
 
 function show(view) {
-  for (const v of [loginForm, listView, editForm]) v.hidden = v !== view;
-  $('#logout').hidden = view === loginForm;
+  for (const v of [loginView, listView, editForm]) v.hidden = v !== view;
+  $('.top').hidden = view === loginView;
+  $('#logout').hidden = view === loginView;
   scrollTo(0, 0);
 }
 
@@ -55,7 +57,7 @@ async function busy(task) {
       // Keep the text on the screen: logging in from another tab is enough
       say('Your login has ended. Open /admin in a new tab, log in there, then come back and save again.', true);
     } else {
-      if (error.status === 401) show(loginForm);
+      if (error.status === 401) show(loginView);
       say(error.message, true);
     }
   } finally {
@@ -194,11 +196,23 @@ function openPost(post) {
 }
 
 /* ---------- Events ---------- */
+function showPassword(on) {
+  loginForm.password.type = on ? 'text' : 'password';
+  $('#eye').setAttribute('aria-pressed', String(on));
+  $('#eye').setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+}
+$('#eye').addEventListener('click', () => showPassword(loginForm.password.type === 'password'));
+
 loginForm.addEventListener('submit', (event) => {
   event.preventDefault();
   busy(async () => {
-    await api('login', { password: loginForm.password.value });
+    await api('login', {
+      username: loginForm.username.value,
+      password: loginForm.password.value,
+      remember: loginForm.remember.checked,
+    });
     loginForm.reset();
+    showPassword(false);
     say('');
     await loadList();
   });
@@ -207,7 +221,7 @@ loginForm.addEventListener('submit', (event) => {
 $('#logout').addEventListener('click', () => {
   if (changed && !confirm('Leave without saving?')) return;
   changed = false;
-  busy(async () => { await api('logout'); posts = []; drawList(); say(''); show(loginForm); });
+  busy(async () => { await api('logout'); posts = []; drawList(); say(''); show(loginView); });
 });
 
 $('#new').addEventListener('click', () => openPost(null));
@@ -332,7 +346,7 @@ busy(async () => {
   try {
     await loadList();
   } catch (error) {
-    show(loginForm);
+    show(loginView);
     if (error.status !== 401) throw error;
   }
 });
