@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<title>Blog admin — Prakash BC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Mukta:wght@400;700&display=swap">
+<link rel="stylesheet" href="/admin/admin.css?v=1">
+<script src="/admin/admin.js?v=1" defer></script>
+</head>
+<body>
+<header class="top">
+  <strong>Blog admin</strong>
+  <nav><a href="/" target="_blank">View site</a><button type="button" id="logout" class="link" hidden>Log out</button></nav>
+</header>
+<main>
+<p id="message" class="message" role="status" hidden></p>
+
+<form id="login" class="card narrow" hidden>
+  <h1>Log in</h1>
+  <input type="text" name="username" value="admin" autocomplete="username" hidden>
+  <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="primary">Log in</button>
+</form>
+
+<section id="list" hidden>
+  <div class="row"><h1>Posts</h1><button type="button" id="new" class="primary">+ New post</button></div>
+  <ul id="posts" class="posts"></ul>
+</section>
+
+<form id="edit" class="card" hidden>
+  <button type="button" id="back" class="link">← All posts</button>
+  <label>Title<input name="title" maxlength="200" required></label>
+  <label>Date<input name="date" type="date" required></label>
+
+  <div class="field"><span>Main photo</span>
+    <img id="cover" alt="" hidden>
+    <div class="row left">
+      <label class="button">Choose photo<input type="file" id="cover-file" accept="image/*"></label>
+      <button type="button" id="cover-remove" class="link" hidden>Remove</button>
+    </div>
+  </div>
+
+  <label>Short summary <small>shown on the card, 1–2 lines</small><textarea name="summary" rows="2" maxlength="400"></textarea></label>
+
+  <div class="field"><span id="body-label">Post</span>
+    <div class="tools" role="toolbar" aria-label="Text style">
+      <button type="button" data-do="bold"><b>B</b></button>
+      <button type="button" data-do="italic"><i>I</i></button>
+      <button type="button" data-block="h2">Heading</button>
+      <button type="button" data-block="blockquote">Quote</button>
+      <button type="button" data-block="p">Normal</button>
+      <button type="button" data-do="insertUnorderedList">List</button>
+      <button type="button" id="link">Link</button>
+      <label class="button">Photo<input type="file" id="body-file" accept="image/*"></label>
+    </div>
+    <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label"></div>
+  </div>
+
+  <label>Small line at the end <small>for example: पहिलो पटक sahityapost.com मा प्रकाशित</small><input name="note" maxlength="200"></label>
+
+  <div class="actions">
+    <button class="primary" value="publish">Publish</button>
+    <button value="draft">Save as draft</button>
+    <button type="button" id="delete" class="link danger" hidden>Delete post</button>
+  </div>
+  <p class="hint">A draft is not shown on the site, but the GitHub repository is public, so do not write secrets in it.</p>
+</form>
+</main>
+</body></html>

@@ -1,0 +1,338 @@
+/* Blog admin page. The server side is api/admin.mjs. */
+const $ = (selector) => document.querySelector(selector);
+const loginForm = $('#login');
+const listView = $('#list');
+const editForm = $('#edit');
+const body = $('#body');
+const cover = $('#cover');
+const message = $('#message');
+
+const MAX_REQUEST = 4_300_000; // Vercel accepts 4.5 MB for one save
+let posts = [];
+let current = null;  // the post being edited
+let image = '';      // main photo: a path, or a data: address for a new one
+let changed = false;
+
+/* ---------- Small helpers ---------- */
+function say(text, bad = false) {
+  message.textContent = text;
+  message.classList.toggle('bad', bad);
+  message.hidden = !text;
+}
+
+function show(view) {
+  for (const v of [loginForm, listView, editForm]) v.hidden = v !== view;
+  $('#logout').hidden = view === loginForm;
+  scrollTo(0, 0);
+}
+
+async function api(action, data = {}) {
+  const payload = JSON.stringify({ action, ...data });
+  if (new Blob([payload]).size > MAX_REQUEST) throw new Error('Too many photos for one save. Remove one or two photos, save, then add the rest.');
+  let response;
+  try {
+    response = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+  } catch {
+    throw new Error('No connection. Check the internet and try again.');
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(result.error || `The server did not answer correctly (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+// Runs a task with the buttons switched off, and shows any error
+async function busy(task) {
+  const buttons = [...document.querySelectorAll('button')].filter((b) => !b.disabled);
+  buttons.forEach((b) => { b.disabled = true; });
+  try {
+    await task();
+  } catch (error) {
+    if (error.status === 401 && !editForm.hidden) {
+      // Keep the text on the screen: logging in from another tab is enough
+      say('Your login has ended. Open /admin in a new tab, log in there, then come back and save again.', true);
+    } else {
+      if (error.status === 401) show(loginForm);
+      say(error.message, true);
+    }
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+}
+
+/* ---------- Photos: made smaller before upload ---------- */
+async function readPhoto(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error('This photo cannot be opened. Use JPG, PNG or WebP (iPhone HEIC photos do not work in every browser).');
+  }
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff'; // PNG transparency becomes white
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+function setCover(source) {
+  image = source || '';
+  cover.hidden = !image;
+  if (image) cover.src = image;
+  else cover.removeAttribute('src');
+  $('#cover-remove').hidden = !image;
+}
+
+/* ---------- Text: keep only simple formatting ---------- */
+const KEEP = new Set(['P', 'H2', 'H3', 'STRONG', 'EM', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'A', 'BR', 'HR', 'IMG']);
+const RENAME = { B: 'STRONG', I: 'EM', DIV: 'P', H1: 'H2' };
+const BLOCK = /^(P|H2|H3|BLOCKQUOTE|UL|OL|HR)$/;
+
+function cleanNode(node, out) {
+  for (const child of node.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) { out.append(child.data.replace(/\u00a0/g, ' ')); continue; }
+    if (child.nodeType !== Node.ELEMENT_NODE || /^(SCRIPT|STYLE)$/.test(child.tagName)) continue;
+    let tag = RENAME[child.tagName] ?? child.tagName;
+    // A <div> around other blocks is only a wrapper
+    if (tag === 'P' && [...child.children].some((c) => BLOCK.test(RENAME[c.tagName] ?? c.tagName))) tag = '';
+    if (!KEEP.has(tag)) { cleanNode(child, out); continue; }
+    const copy = document.createElement(tag);
+    if (tag === 'A') {
+      const href = child.getAttribute('href') ?? '';
+      if (/^(https?:|mailto:|\/)/i.test(href)) copy.setAttribute('href', href);
+    }
+    if (tag === 'IMG') {
+      const src = child.getAttribute('src') ?? '';
+      if (!/^(data:image\/jpeg|\/assets\/|https:)/.test(src)) continue;
+      copy.setAttribute('src', src);
+      copy.setAttribute('alt', child.getAttribute('alt') ?? '');
+    }
+    cleanNode(child, copy);
+    out.append(copy);
+  }
+}
+
+function cleanBody() {
+  const clean = document.createElement('div');
+  cleanNode(body, clean);
+  // Loose text goes into paragraphs
+  const result = document.createElement('div');
+  let paragraph = null;
+  for (const node of [...clean.childNodes]) {
+    if (node.nodeType === Node.ELEMENT_NODE && BLOCK.test(node.tagName)) { paragraph = null; result.append(node); continue; }
+    if (!paragraph) { paragraph = document.createElement('p'); result.append(paragraph); }
+    paragraph.append(node);
+  }
+  return [...result.children]
+    .filter((el) => el.tagName === 'HR' || el.textContent.trim() || el.querySelector('img'))
+    .map((el) => el.outerHTML).join('\n');
+}
+
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---------- Screens ---------- */
+function drawList() {
+  const items = posts.map((post) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (post.image) {
+      const img = document.createElement('img');
+      img.src = post.image;
+      img.alt = '';
+      img.onerror = () => img.remove(); // a new photo is on the site after 1-2 minutes
+      button.append(img);
+    }
+    const text = document.createElement('span');
+    const info = document.createElement('small');
+    info.textContent = post.date + (post.draft ? ' · Draft' : '');
+    text.append(post.title, info);
+    button.append(text);
+    button.addEventListener('click', () => openPost(post));
+    const li = document.createElement('li');
+    li.append(button);
+    return li;
+  });
+  if (!items.length) {
+    const li = document.createElement('li');
+    li.textContent = 'No posts yet.';
+    items.push(li);
+  }
+  $('#posts').replaceChildren(...items);
+}
+
+async function loadList() {
+  posts = (await api('list')).posts;
+  drawList();
+  show(listView);
+}
+
+function openPost(post) {
+  current = post;
+  const today = new Date();
+  today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  editForm.reset();
+  editForm.title.value = post?.title ?? '';
+  editForm.date.value = post?.date ?? today.toISOString().slice(0, 10);
+  editForm.summary.value = post?.summary ?? '';
+  editForm.note.value = post?.note ?? '';
+  setCover(post?.image);
+  // Parsed without running anything, then only simple formatting is kept
+  const parsed = new DOMParser().parseFromString(post?.body || '<p><br></p>', 'text/html').body;
+  body.replaceChildren();
+  cleanNode(parsed, body);
+  $('#delete').hidden = !post;
+  changed = false;
+  say('');
+  show(editForm);
+}
+
+/* ---------- Events ---------- */
+loginForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  busy(async () => {
+    await api('login', { password: loginForm.password.value });
+    loginForm.reset();
+    say('');
+    await loadList();
+  });
+});
+
+$('#logout').addEventListener('click', () => {
+  if (changed && !confirm('Leave without saving?')) return;
+  changed = false;
+  busy(async () => { await api('logout'); posts = []; drawList(); say(''); show(loginForm); });
+});
+
+$('#new').addEventListener('click', () => openPost(null));
+
+$('#back').addEventListener('click', () => {
+  if (changed && !confirm('Leave without saving?')) return;
+  changed = false;
+  say('');
+  show(listView);
+});
+
+editForm.addEventListener('input', () => { changed = true; });
+window.addEventListener('beforeunload', (event) => { if (changed) event.preventDefault(); });
+
+editForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const draft = event.submitter?.value === 'draft';
+  busy(async () => {
+    say('Saving…');
+    const { post } = await api('save', {
+      post: {
+        id: current?.id,
+        title: editForm.title.value,
+        date: editForm.date.value,
+        summary: editForm.summary.value,
+        note: editForm.note.value,
+        image,
+        body: cleanBody(),
+        draft,
+      },
+    });
+    changed = false;
+    posts = [post, ...posts.filter((p) => p.id !== post.id)]
+      .sort((a, b) => `${b.date}${b.id}`.localeCompare(`${a.date}${a.id}`));
+    drawList();
+    show(listView);
+    say(draft ? 'Draft saved. It is not shown on the site.' : 'Published. It will be on the site in 1–2 minutes.');
+  });
+});
+
+$('#delete').addEventListener('click', () => {
+  if (!confirm(`Delete “${current.title}” from the site?`)) return;
+  busy(async () => {
+    await api('delete', { id: current.id });
+    changed = false;
+    posts = posts.filter((p) => p.id !== current.id);
+    drawList();
+    show(listView);
+    say('Deleted. It will leave the site in 1–2 minutes.');
+  });
+});
+
+$('#cover-file').addEventListener('change', (event) => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (file) busy(async () => { setCover(await readPhoto(file)); changed = true; say(''); });
+});
+$('#cover-remove').addEventListener('click', () => { setCover(''); changed = true; });
+
+/* Writing area */
+document.execCommand('defaultParagraphSeparator', false, 'p');
+
+document.querySelectorAll('.tools button').forEach((button) => {
+  button.addEventListener('mousedown', (event) => event.preventDefault()); // keep the selected text
+  button.addEventListener('click', () => {
+    body.focus();
+    if (button.dataset.do) document.execCommand(button.dataset.do);
+    if (button.dataset.block) document.execCommand('formatBlock', false, button.dataset.block);
+  });
+});
+
+$('#link').addEventListener('click', () => {
+  if (getSelection().isCollapsed) { say('Select the words first, then press Link.', true); return; }
+  const url = prompt('Link address', 'https://');
+  if (/^(https?:\/\/|mailto:)./i.test(url ?? '')) document.execCommand('createLink', false, url);
+});
+
+// Where the cursor was, so that a photo goes to the right place
+let cursor = null;
+document.addEventListener('selectionchange', () => {
+  const selection = getSelection();
+  if (selection.rangeCount && body.contains(selection.anchorNode)) cursor = selection.getRangeAt(0).cloneRange();
+});
+
+function insertPhoto(source) {
+  const img = document.createElement('img');
+  img.src = source;
+  img.alt = '';
+  const holder = document.createElement('p');
+  holder.append(img);
+  let block = cursor && body.contains(cursor.startContainer) ? cursor.startContainer : null;
+  while (block && block !== body && block.parentNode !== body) block = block.parentNode;
+  if (block && block !== body) block.after(holder);
+  else body.append(holder);
+  if (!holder.nextSibling) {
+    const next = document.createElement('p');
+    next.append(document.createElement('br'));
+    holder.after(next);
+  }
+  changed = true;
+}
+
+$('#body-file').addEventListener('change', (event) => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (file) busy(async () => { insertPhoto(await readPhoto(file)); say(''); });
+});
+
+// Pasted text comes in clean; an empty line, or a new line, starts a new paragraph
+body.addEventListener('paste', (event) => {
+  event.preventDefault();
+  const text = event.clipboardData.getData('text/plain').replace(/\r/g, '');
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 1) document.execCommand('insertHTML', false, lines.map((l) => `<p>${escapeHtml(l)}</p>`).join(''));
+  else document.execCommand('insertText', false, text.trim() ? text.replace(/\n/g, ' ') : '');
+  changed = true;
+});
+body.addEventListener('drop', (event) => event.preventDefault());
+
+/* ---------- Start ---------- */
+busy(async () => {
+  try {
+    await loadList();
+  } catch (error) {
+    show(loginForm);
+    if (error.status !== 401) throw error;
+  }
+});

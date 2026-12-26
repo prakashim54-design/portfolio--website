@@ -56,8 +56,16 @@ Work filters
 
 Blog
 ----
-  Write posts at https://app.pagescms.org (sign in with GitHub), open the
-  portfolio--website repository, then Blog. Saving a post updates the site.
+  Write posts at  <site address>/admin  and log in with the admin password.
+  The site updates 1-2 minutes after Publish.
+    admin/ ............... the admin page
+    api/admin.mjs ........ its server part (login, saving to GitHub)
+  Vercel > Settings > Environment Variables must have:
+    ADMIN_PASSWORD ....... at least 12 characters
+    GITHUB_TOKEN ......... fine-grained token, only this repository,
+                           Contents: Read and write
+  After changing one of them, redeploy. Never write them in a file here.
+  Another way to write posts: https://app.pagescms.org (sign in with GitHub).
     .pages.yml ........... the form shown in Pages CMS
     content/posts/ ....... the saved posts
     assets/blog/ ......... photos used in posts
