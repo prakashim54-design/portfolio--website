@@ -2993,3 +2993,4 @@ html { scroll-padding-top: 92px; }
 .post-back a { text-decoration: underline; text-underline-offset: 5px; }
 .blog-card .project-info h3 { font-size: 1rem; line-height: 1.4; }
 .blog-card .poster { aspect-ratio: 2; } /* wide, so article banners are not cut */
+.post-body p, .post-body li { text-align: justify; }

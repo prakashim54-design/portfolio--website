@@ -83,7 +83,9 @@ function page(post, cssVersion) {
   const cover = /^https?:/.test(post.image ?? '')
     ? post.image
     : SITE + encodeURI(post.image || '/assets/portrait-full.jpg');
-  const body = String(post.body ?? '').replace(/(\s(?:src|href)=")\/(?!\/)/g, '$1../');
+  const body = String(post.body ?? '')
+    .replace(/(\s(?:src|href)=")\/(?!\/)/g, '$1../')
+    .replace(/ (?=[।?!])/g, '\u00a0'); // keep "।" on the same line as the word before it
 
   return `<!doctype html>
 <html lang="en">
