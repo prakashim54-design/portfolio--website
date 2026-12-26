@@ -1,27 +1,84 @@
-PRAKASH LUHAR — STORIES IN MOTION
-Static website hosting package
+PRAKASH BC — PORTFOLIO WEBSITE
+==============================
 
-1. Extract this ZIP into a folder.
-2. Keep index.html, style.css, script.js and the assets/ folder together.
-3. Upload all extracted files to your static hosting provider's public website directory.
-   For Netlify manual deployment, upload the extracted folder.
-   For Git-based static hosting, commit the extracted files to the repository root
-   and configure the publish directory as the repository root, with no build command.
-4. Open the resulting website URL.
+Folder structure
+----------------
+  index.html        All page content (text, sections, links, images)
+  css/style.css     The whole design (colours, fonts, paper, pins, layout)
+  js/script.js      Interactions (work filters, video popup, red strings,
+                    copy email)
+  assets/           Images (portrait, video thumbnails, photo essays)
+  .vscode/          VS Code settings (recommends the Live Server extension)
 
-Local preview: run python3 -m http.server 8000 in the extracted folder and
-open http://localhost:8000 in your browser.
 
-The website requires no backend, database, API keys, or build dependencies.
-An internet connection is needed for embedded YouTube videos and external
-reporting links. Images used in the gallery are included locally.
+Open in VS Code
+---------------
+  1. Unzip the folder.
+  2. VS Code → File → Open Folder… → choose this folder.
+  3. VS Code will suggest the "Live Server" extension. Install it.
+  4. Right-click index.html → "Open with Live Server".
+     The site opens in your browser and reloads every time you save.
 
-Files:
-  index.html — page content and structure
-  style.css — visual design and responsive styles
-  script.js — animation, filters, and embedded video/playlist viewer
-  assets/ — thumbnails, portrait and reporting images
+  No Live Server? Open a terminal in this folder and run
+      python -m http.server 8000
+  then open http://localhost:8000
 
-This is a copy of the final published website, with both requested footer
-elements removed. Before public hosting outside ChatGPT, ensure you have
-permission to use the included publication imagery.
+
+How to change common things
+---------------------------
+  Text / headings ........ index.html  (search for the text and edit it)
+  About me bio ........... index.html  → section id="about"
+  Trainings .............. index.html  → <ul class="training-list">
+  Software skills ........ index.html  → <div class="sw-grid">
+  Add a photo ............ put the image in assets/, then use
+                           <img src="assets/your-photo.jpg" alt="...">
+  Add a YouTube project .. 1) js/script.js → copy one block inside "projects"
+                              and give it a new key + YouTube video ID
+                           2) index.html → copy one <article class="project">,
+                              set data-project="new-key" and data-type
+  Colours / fonts ........ css/style.css → the ":root" block at the top
+  Email address .......... index.html (2 places) and js/script.js (EMAIL)
+
+
+Work filters
+------------
+  Top menu: Home, Blog, Work, About me. Click Work to open the categories.
+  Each project card in index.html has a data-type. The menu shows:
+    data-type="podcast"    → Podcasts
+    data-type="video"      → Videography
+    data-type="photo"      → Photography
+    data-type="drone"      → Drone shoot
+    data-type="blog"       → Blog
+    data-type="explainer"  → Explainer video
+  With no button pressed, the page shows the first card of each type.
+  A button with no cards shows "Coming soon."
+
+
+Website sections (in index.html, in order)
+------------------------------------------
+  1. Case board      — name, photo, red strings, clues (top of page)
+  2. Featured photo  — Mustang
+  3. Work (#work)    — projects (choose a category in the top menu)
+  4. About (#about)  — ID card, bio, work experience
+  5. Services        — what I do, software skills, training
+  6. Closing         — My approach + Get in touch (old paper)
+
+
+Hosting
+-------
+Upload everything in this folder (index.html, css/, js/, assets/) to any
+static host (Netlify, GitHub Pages, Vercel, cPanel…). No build step, no
+database. Keep the folders together exactly as they are.
+Easiest: drag this folder onto app.netlify.com/drop.
+
+After hosting, change og:image in index.html to the full address,
+e.g. https://your-site.com/assets/portrait-full.jpg, so link previews
+on WhatsApp / Facebook show your photo.
+
+Notes
+-----
+* Fonts load from Google Fonts, so an internet connection is needed for
+  the hand-written / typewriter fonts. Without it, normal fonts are used.
+* YouTube videos also need internet.
+* When you change css/style.css or js/script.js, increase the "?v=26"
+  number in index.html (e.g. ?v=27) so browsers load the new version.
