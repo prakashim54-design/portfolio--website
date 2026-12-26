@@ -118,7 +118,7 @@ function page(post, cssVersion) {
  <header>
   <h1>${title}</h1>
   <p class="post-meta">Prakash BC${showDate(post.date) ? ` · ${showDate(post.date)}` : ''}</p>
- </header>
+${post.note ? `  <p class="post-note">${escapeHtml(post.note)}</p>\n` : ''} </header>
 ${post.image ? ` <img class="post-cover" src="${escapeHtml(localPath(post.image, '../'))}" alt="">\n` : ''} <div class="post-body">
 ${body}
  </div>

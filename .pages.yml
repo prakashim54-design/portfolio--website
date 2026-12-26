@@ -32,6 +32,9 @@ content:
         label: Date
         type: date
         required: true
+      - name: note
+        label: Small note under the title (for example, where it was first published)
+        type: string
       - name: image
         label: Main photo
         type: image

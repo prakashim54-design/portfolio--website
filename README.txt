@@ -91,5 +91,5 @@ Notes
 * Fonts load from Google Fonts, so an internet connection is needed for
   the hand-written / typewriter fonts. Without it, normal fonts are used.
 * YouTube videos also need internet.
-* When you change css/style.css or js/script.js, increase the "?v=29"
-  number in index.html (e.g. ?v=30) so browsers load the new version.
+* When you change css/style.css or js/script.js, increase the "?v=30"
+  number in index.html (e.g. ?v=31) so browsers load the new version.

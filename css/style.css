@@ -2977,7 +2977,7 @@ html { scroll-padding-top: 92px; }
   text-transform: none;
   overflow-wrap: anywhere;
 }
-.post-meta { margin: 12px 0 28px; color: var(--muted); font-size: .9rem; }
+.post-meta { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
 .post-cover { width: 100%; height: auto; padding: 10px; background: #fbf8f0; box-shadow: 0 10px 24px #0006; }
 .post-body { margin-top: 32px; font-family: Mukta,'Nirmala UI',Arial,sans-serif; font-size: 1.15rem; line-height: 1.8; overflow-wrap: break-word; }
 .post-body p { margin: 0 0 1.1em; font-size: inherit; line-height: inherit; }
@@ -2994,3 +2994,5 @@ html { scroll-padding-top: 92px; }
 .blog-card .project-info h3 { font-size: 1rem; line-height: 1.4; }
 .blog-card .poster { aspect-ratio: 2; } /* wide, so article banners are not cut */
 .post-body p, .post-body li { text-align: justify; }
+.post-note { margin-top: 4px; color: var(--muted); font-family: Mukta,'Nirmala UI',Arial,sans-serif; font-size: .9rem; }
+.post-paper header { margin-bottom: 28px; }
